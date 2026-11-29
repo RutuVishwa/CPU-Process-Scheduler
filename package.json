@@ -1,0 +1,12 @@
+{
+  "name": "cpu-process-scheduler",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Material Web components for the CPU process scheduler interface",
+  "dependencies": {
+    "@material/web": "2.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3fb">
+  <title>CPU Process Scheduler</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="intro">
+      <div class="intro-copy-block">
+        <p class="eyebrow"><span class="eyebrow-mark"></span> OPERATING SYSTEMS <span class="eyebrow-separator">/</span> CPU SCHEDULING</p>
+        <h1>Every process<br>gets its <span>moment.</span></h1>
+        <p class="intro-copy">Build a workload. Pick a scheduling strategy. See exactly how the CPU spends every cycle.</p>
+        <div class="intro-pills" aria-label="Scheduler features">
+          <span><span class="pill-dot"></span> Live execution trace</span>
+          <span><span class="pill-divider"></span></span>
+          <span>4 scheduling algorithms</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orbit orbit-outer"></div>
+        <div class="orbit orbit-inner"></div>
+        <div class="hero-core">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="11" y="11" width="26" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M18 18h12v12H18zM5 18h6m-6 12h6m26 0h6m-6-12h6M18 5v6m12-6v6m-12 26v6m12-6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M22 22h4v4h-4z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="orbit-node node-one">CPU</span>
+        <span class="orbit-node node-two">READY</span>
+        <span class="orbit-node node-three">RUN</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Scheduler controls and output">
+      <div class="setup-panel panel">
+        <div class="panel-heading">
+          <div>
+            <div class="step-label"><span>01</span> INPUT</div>
+            <h2>Process lineup</h2>
+            <p class="panel-description">Add the jobs waiting for CPU time.</p>
+          </div>
+          <md-outlined-button class="material-button" id="load-example" type="button">
+            <svg slot="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Load example
+          </md-outlined-button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">PROCESS</th>
+                <th scope="col">ARRIVAL</th>
+                <th scope="col">BURST</th>
+                <th scope="col">PRIORITY</th>
+                <th scope="col"><span class="visually-hidden">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody id="process-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="table-actions">
+          <md-outlined-button class="material-button" id="add-process" type="button">
+            <svg slot="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Add process
+          </md-outlined-button>
+          <span class="hint"><span class="info-mark" aria-hidden="true">i</span> Lower number = higher priority</span>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="panel-heading policy-heading">
+          <div>
+            <div class="step-label"><span>02</span> STRATEGY</div>
+            <h2>Choose a strategy</h2>
+            <p class="panel-description">Decide how your processes take turns.</p>
+          </div>
+        </div>
+
+        <div class="policy-grid" role="radiogroup" aria-labelledby="policy-label">
+          <span id="policy-label" class="visually-hidden">Scheduling strategy</span>
+          <div class="policy-card selected">
+            <md-radio id="policy-priority" name="policy" value="priority" aria-label="Priority, non-preemptive, default" checked></md-radio>
+            <label for="policy-priority" class="policy-copy"><strong>Priority</strong><small>Lowest number runs first</small></label>
+            <span class="policy-tag">DEFAULT</span>
+          </div>
+          <div class="policy-card">
+            <md-radio id="policy-fcfs" name="policy" value="fcfs" aria-label="First come, first served"></md-radio>
+            <label for="policy-fcfs" class="policy-copy"><strong>First come, first served</strong><small>Arrival order · non-preemptive</small></label>
+          </div>
+          <div class="policy-card">
+            <md-radio id="policy-sjf" name="policy" value="sjf" aria-label="Shortest job first"></md-radio>
+            <label for="policy-sjf" class="policy-copy"><strong>Shortest job first</strong><small>Smallest burst · non-preemptive</small></label>
+          </div>
+          <div class="policy-card">
+            <md-radio id="policy-round-robin" name="policy" value="round_robin" aria-label="Round Robin, time-sliced"></md-radio>
+            <label for="policy-round-robin" class="policy-copy"><strong>Round Robin</strong><small>Fair turns · preemptive</small></label>
+          </div>
+        </div>
+
+        <div class="quantum-row" id="quantum-row" hidden>
+          <div class="quantum-copy">
+            <strong>Time quantum</strong>
+            <span>How long each process runs per turn</span>
+          </div>
+          <md-outlined-text-field id="quantum" type="number" min="1" max="1000" value="2" aria-label="Time quantum"></md-outlined-text-field>
+        </div>
+
+        <div class="form-footer">
+          <div class="form-note"><span class="lock-mark" aria-hidden="true">●</span> Runs locally on your machine</div>
+          <md-filled-button class="material-button primary-action" id="run-scheduler" type="button">
+            <span class="run-label">Run simulation</span>
+            <svg slot="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </md-filled-button>
+        </div>
+        <p class="error-message" id="error-message" role="alert" hidden></p>
+      </div>
+
+      <aside class="results-panel panel">
+        <div class="panel-heading result-heading">
+          <div>
+            <div class="step-label"><span>03</span> OUTPUT</div>
+            <h2>CPU timeline</h2>
+            <p class="panel-description">Follow every dispatch, from start to finish.</p>
+          </div>
+          <span class="live-badge"><span></span><span class="status-label">READY</span></span>
+        </div>
+        <div class="result-placeholder" id="result-placeholder">
+          <div class="placeholder-art" aria-hidden="true">
+            <span class="placeholder-line"></span>
+            <span class="placeholder-block block-purple">P1</span>
+            <span class="placeholder-block block-blue">P2</span>
+            <span class="placeholder-block block-orange">P3</span>
+            <span class="placeholder-line"></span>
+          </div>
+          <strong>Your timeline starts here</strong>
+          <p>Set up your processes and run a simulation to visualize the schedule.</p>
+        </div>
+        <div class="simulation-result" id="simulation-result" aria-live="polite" hidden>
+          <div class="summary-grid" id="summary-grid"></div>
+          <section class="timeline-section" aria-labelledby="timeline-title">
+            <div class="trace-heading">
+              <h3 id="timeline-title">CPU timeline</h3>
+              <span>Each block is one dispatch</span>
+            </div>
+            <div class="timeline-scroll">
+              <div class="timeline-track" id="timeline-track"></div>
+            </div>
+            <div class="timeline-scale" id="timeline-scale"></div>
+          </section>
+          <section class="iteration-section" aria-labelledby="iterations-title">
+            <div class="trace-heading">
+              <h3 id="iterations-title">Iteration details</h3>
+              <span>Ready queue after each run</span>
+            </div>
+            <ol class="iteration-list" id="iteration-list"></ol>
+          </section>
+          <section class="process-results-section" aria-labelledby="process-results-title">
+            <div class="trace-heading">
+              <h3 id="process-results-title">Process summary</h3>
+            </div>
+            <div class="process-results" id="process-results"></div>
+          </section>
+        </div>
+        <div class="result-footer">
+          <span><span class="footer-dot"></span></span>
+         
+        </div>
+      </aside>
+    </section>
+
+    <footer class="page-footer">
+      <span>Built for learning how the CPU keeps time.</span>
+     
+    </footer>
+  </main>
+</body>
+</html>
